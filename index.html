@@ -436,10 +436,33 @@
     "الحياد"
   ],
   answer: 1
-}
+},
 
 
     ];
+(function () {
+  const CHUNK_SIZE = 40;
+  QUESTIONS.forEach((q, idx) => {
+    const partNum = Math.floor(idx / CHUNK_SIZE) + 1;
+    const startIdx = (partNum - 1) * CHUNK_SIZE;
+    const endIdx = Math.min(startIdx + CHUNK_SIZE, QUESTIONS.length);
+    const firstId = QUESTIONS[startIdx]?.id || "";
+    const lastId = QUESTIONS[endIdx - 1]?.id || "";
+    q.part = partNum;
+    q.section = `الجزء ${partNum} - (${firstId} إلى ${lastId})`;
+  });
+  window.PARTS_40 = [];
+  const map = new Map();
+  QUESTIONS.forEach((q) => {
+    if (!map.has(q.part)) {
+      const item = { part: q.part, title: q.section, questions: [] };
+      map.set(q.part, item);
+      window.PARTS_40.push(item);
+    }
+    map.get(q.part).questions.push(q);
+  });
+  window.getPartQuestions = (partNum) => QUESTIONS.filter((q) => q.part === partNum);
+})();
 
     let activeList = [...QUESTIONS];
     let currentIndex = 0;
