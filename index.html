@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار المحاسبة المتوسطة (1) - ACC-301</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --text: #1e293b;
+      --muted: #64748b;
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+      --err-bg: #fee2e2;
+      --err-border: #dc2626;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+    .container { max-width: 920px; margin: 24px auto; padding: 0 16px; }
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    select, button {
+      font-family: inherit;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button.secondary { background: #fff; color: var(--text); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat .num { font-size: 1.35rem; font-weight: 700; color: var(--primary); }
+    .stat .lbl { font-size: 0.85rem; color: var(--muted); }
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 76, 129, 0.06);
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+    .q-text { font-size: 1.12rem; font-weight: 700; margin-bottom: 16px; }
+    .options { display: grid; gap: 10px; }
+    .opt {
+      text-align: right;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: 0.15s ease;
+    }
+    .opt:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+    .opt.correct { background: var(--ok-bg); border-color: var(--ok-border); color: #14532d; font-weight: 700; }
+    .opt.wrong { background: var(--err-bg); border-color: var(--err-border); color: #7f1d1d; font-weight: 700; }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      display: none;
+      font-weight: 600;
+    }
+    .feedback.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-border); color: #14532d; }
+    .feedback.err { display: block; background: var(--err-bg); border: 1px solid var(--err-border); color: #7f1d1d; }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .result-box {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-top: 18px;
+    }
+    .score { font-size: 2rem; font-weight: 800; color: var(--primary); }
+    .review-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      font-size: 0.95rem;
+    }
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>اختبار المحاسبة المتوسطة (1) — ACC-301</h1>
+    <p>جامعة دمشق - كلية الاقتصاد (فرع درعا) | بنك أسئلة د. يوسف قاسم</p>
+  </header>
+
+  <div class="container">
+    <div class="toolbar">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <label for="sectionFilter">القسم:</label>
+        <select id="sectionFilter"></select>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="secondary" id="shuffleBtn">ترتيب عشوائي</button>
+        <button class="secondary" id="resetBtn">إعادة البدء</button>
+        <button class="primary" id="finishBtn">إنهاء وعرض النتيجة</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="answeredCount">0</div><div class="lbl">تمت الإجابة</div></div>
+      <div class="stat"><div class="num" id="correctCount" style="color:#16a34a">0</div><div class="lbl">صحيحة</div></div>
+      <div class="stat"><div class="num" id="wrongCount" style="color:#dc2626">0</div><div class="lbl">خاطئة</div></div>
+      <div class="stat"><div class="num" id="totalCount">0</div><div class="lbl">إجمالي الأسئلة</div></div>
+    </div>
+
+    <div class="question-card" id="quizCard">
+      <div class="q-meta">
+        <span id="qSection"></span>
+        <span id="qProgress"></span>
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="qOptions"></div>
+      <div class="feedback" id="qFeedback"></div>
+      <div class="nav">
+        <button class="secondary" id="prevBtn">السابق</button>
+        <button class="primary" id="nextBtn">التالي</button>
+      </div>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <h2>النتيجة النهائية</h2>
+      <div class="score" id="finalScore"></div>
+      <p id="finalSummary"></p>
+      <div id="reviewList"></div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: "س 1",
+        section: "01 - قائمة الدخل",
+        q: "ما الهدف الأساسي من إعداد قائمة الدخل؟",
+        options: [
+          "تحديد المركز المالي للمنشأة في تاريخ معين",
+          "قياس نتيجة أعمال المنشأة خلال فترة زمنية محددة",
+          "تحديد التدفقات النقدية فقط",
+          "تحديد قيمة رأس المال المستثمر"
+        ],
+        answer: 1
+      },
+      {
+        id: "س 2",
+        section: "01 - قائمة الدخل",
+        q: "يتحقق صافي الربح عندما:",
+        options: [
+          "تتجاوز المصروفات الإيرادات",
+          "تتساوى الإيرادات والمصروفات",
+          "تتجاوز الإيرادات المصروفات",
+          "تتجاوز الأصول الالتزامات"
+        ],
+        answer: 2
+      },
+      {
+        id: "س 3",
+        section: "01 - قائمة الدخل",
+        q: "أي من العناصر التالية يمثل مصروفاً تشغيلياً؟",
+        options: [
+          "مصروف الإيجار الإداري",
+          "توزيعات الأرباح",
+          "شراء الأصول الثابتة",
+          "سداد القروض"
+        ],
+        answer: 0
+      },
+      {
+        id: "س 4",
+        section: "01 - قائمة الدخل",
+        q: "تحسب تكلفة البضاعة المباعة وفق العلاقة:",
+        options: [
+          "مخزون آخر المدة + المشتريات",
+          "مخزون أول المدة + صافي المشتريات - مخزون آخر المدة",
+          "المبيعات - المصروفات التشغيلية",
+          "صافي المبيعات + مخزون آخر المدة"
+        ],
+        answer: 1
+      },
+      {
+        id: "س 5",
+        section: "01 - قائمة الدخل",
+        q: "بلغت المبيعات 500,000 ليرة، ومرتجعات المبيعات 20,000 ليرة، والخصم المسموح به 10,000 ليرة. صافي المبيعات يساوي:",
+        options: ["500,000", "480,000", "490,000", "470,000"],
+        answer: 3
+      },
+      {
+        id: "س 6",
+        section: "01 - قائمة الدخل",
+        q: "إذا بلغ صافي المبيعات 400,000 ليرة وتكلفة البضاعة المباعة 250,000 ليرة، فإن مجمل الربح يساوي:",
+        options: ["150,000", "400,000", "250,000", "650,000"],
+        answer: 0
+      },
+      {
+        id: "س 13",
+        section: "02 - التغيرات والأخطاء المحاسبية",
+        q: "التغيير في السياسة المحاسبية يعني:",
+        options: [
+          "تغيير طريقة تطبيق سياسة محاسبية معينة إلى سياسة أخرى مسموح بها",
+          "تصحيح خطأ حسابي فقط",
+          "تغيير السنة المالية بالضرورة",
+          "تغيير الشكل القانوني للمنشأة"
+        ],
+        answer: 0
+      },
+      {
+        id: "س 15",
+        section: "02 - التغيرات والأخطاء المحاسبية",
+        q: "وفق المعايير المحاسبية، يعالج التغيير في التقدير المحاسبي:",
+        options: [
+          "بأثر رجعي دائماً",
+          "بأثر مستقبلي",
+          "بحذف القوائم المالية السابقة",
+          "بإعادة تقييم جميع الأصول"
+        ],
+        answer: 1
+      },
+      {
+        id: "س 25",
+        section: "03 - الأرباح المحتجزة وربحية السهم",
+        q: "الأرباح المحتجزة تمثل:",
+        options: [
+          "مجموع الالتزامات قصيرة الأجل",
+          "الأرباح المتراكمة التي لم توزع على المساهمين",
+          "إجمالي المبيعات",
+          "النقدية الموجودة في الصندوق"
+        ],
+        answer: 1
+      },
+      {
+        id: "س 35",
+        section: "04 - الدخل الشامل",
+        q: "يشمل الدخل الشامل:",
+        options: [
+          "صافي الربح فقط",
+          "صافي الربح والدخل الشامل الآخر",
+          "الإيرادات النقدية فقط",
+          "الأرباح المحتجزة فقط"
+        ],
+        answer: 1
+      },
+      {
+        id: "س 42",
+        section: "05 - قائمة المركز المالي",
+        q: "المعادلة المحاسبية الأساسية هي:",
+        options: [
+          "الأصول = الالتزامات + حقوق الملكية",
+          "الأصول = الإيرادات - المصروفات",
+          "الالتزامات = الأصول + حقوق الملكية",
+          "حقوق الملكية = الإيرادات + المصروفات"
+        ],
+        answer: 0
+      },
+      {
+        id: "س 59",
+        section: "07 - مذكرة تسوية البنك",
+        q: "الهدف من إعداد مذكرة تسوية البنك هو:",
+        options: [
+          "تحديد صافي المبيعات",
+          "تفسير الاختلاف بين رصيد النقدية في الدفاتر ورصيد كشف حساب البنك",
+          "تحديد قيمة الأصول الثابتة",
+          "حساب الأرباح المحتجزة"
+        ],
+        answer: 1
+      },
+      {
+        id: "س 76",
+        section: "08 - الذمم المدينة ومخصص الديون المشكوك فيها",
+        q: "الغرض من تكوين مخصص الديون المشكوك فيها هو:",
+        options: [
+          "زيادة الإيرادات",
+          "إظهار الذمم المدينة بصافي القيمة المتوقع تحصيلها",
+          "زيادة النقدية",
+          "تخفيض المبيعات"
+        ],
+        answer: 1
+      },
+      {
+        id: "س 104",
+        section: "10 - المخزون السلعي",
+        q: "وفق طريقة الوارد أولاً صادر أولاً (FIFO)، تفترض المنشأة أن:",
+        options: [
+          "آخر الوحدات المشتراة تباع أولاً",
+          "أول الوحدات المشتراة تباع أولاً",
+          "جميع الوحدات تباع بالسعر نفسه",
+          "الوحدات الأعلى تكلفة تباع أولاً"
+        ],
+        answer: 1
+      },
+      {
+        id: "س 122",
+        section: "11 - الأصول الثابتة الملموسة والإهلاك",
+        q: "الأساس القابل للإهلاك يساوي:",
+        options: [
+          "تكلفة الأصل + القيمة المتبقية",
+          "تكلفة الأصل - القيمة المتبقية",
+          "القيمة المتبقية - تكلفة الأصل",
+          "تكلفة الأصل ÷ العمر الإنتاجي"
+        ],
+        answer: 1
+      },
+      {
+        id: "س 160",
+        section: "13 - أسئلة تطبيقية ومراجعة تكاملية",
+        q: "أي من المعالجات التالية يعكس تطبيقاً سليماً لمبدأ الاستحقاق المحاسبي؟",
+        options: [
+          "تسجيل الإيراد عند استلام النقدية فقط",
+          "تسجيل المصروف عند دفعه فقط",
+          "الاعتراف بالإيرادات والمصروفات عند تحققها أو نشوئها، بصرف النظر عن توقيت التحصيل أو الدفع",
+          "عدم تسجيل المصروفات المستحقة"
+        ],
+        answer: 2
+      }
+    ];
+
+    let activeList = [...QUESTIONS];
+    let currentIndex = 0;
+    const userAnswers = {}; // key: question.id -> selectedIndex
+
+    const sectionFilter = document.getElementById("sectionFilter");
+    const sections = ["الكل", ...new Set(QUESTIONS.map(x => x.section))];
+    sectionFilter.innerHTML = sections.map(s => `<option value="${s}">${s}</option>`).join("");
+
+    function updateStats() {
+      const answeredIds = Object.keys(userAnswers);
+      let correct = 0;
+      answeredIds.forEach(id => {
+        const q = QUESTIONS.find(item => item.id === id);
+        if (q && userAnswers[id] === q.answer) correct++;
+      });
+      document.getElementById("answeredCount").textContent = answeredIds.length;
+      document.getElementById("correctCount").textContent = correct;
+      document.getElementById("wrongCount").textContent = answeredIds.length - correct;
+      document.getElementById("totalCount").textContent = activeList.length;
+    }
+
+    function renderQuestion() {
+      const item = activeList[currentIndex];
+      if (!item) return;
+
+      document.getElementById("qSection").textContent = item.section;
+      document.getElementById("qProgress").textContent = `${item.id} (${currentIndex + 1} من ${activeList.length})`;
+      document.getElementById("qText").textContent = item.q;
+
+      const optsEl = document.getElementById("qOptions");
+      const fbEl = document.getElementById("qFeedback");
+      fbEl.className = "feedback";
+      fbEl.textContent = "";
+
+      const chosen = userAnswers[item.id];
+      optsEl.innerHTML = "";
+
+      item.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "opt";
+        btn.textContent = optText;
+
+        if (chosen !== undefined) {
+          btn.disabled = true;
+          if (idx === item.answer) btn.classList.add("correct");
+          if (idx === chosen && chosen !== item.answer) btn.classList.add("wrong");
+        } else {
+          btn.addEventListener("click", () => selectAnswer(item, idx));
+        }
+        optsEl.appendChild(btn);
+      });
+
+      if (chosen !== undefined) {
+        showFeedback(item, chosen);
+      }
+
+      document.getElementById("prevBtn").disabled = currentIndex === 0;
+      document.getElementById("nextBtn").disabled = currentIndex === activeList.length - 1;
+      updateStats();
+    }
+
+    function selectAnswer(item, idx) {
+      userAnswers[item.id] = idx;
+      renderQuestion();
+    }
+
+    function showFeedback(item, chosen) {
+      const fbEl = document.getElementById("qFeedback");
+      if (chosen === item.answer) {
+        fbEl.className = "feedback ok";
+        fbEl.textContent = "إجابة صحيحة! أحسنت.";
+      } else {
+        fbEl.className = "feedback err";
+        fbEl.textContent = `إجابة خاطئة. الإجابة الصحيحة هي: ${item.options[item.answer]}`;
+      }
+    }
+
+    function showFinalResult() {
+      const box = document.getElementById("resultBox");
+      const review = document.getElementById("reviewList");
+      let correct = 0;
+      let html = "";
+
+      activeList.forEach((item, i) => {
+        const chosen = userAnswers[item.id];
+        const isCorrect = chosen === item.answer;
+        if (isCorrect) correct++;
+        html += `
+          <div class="review-item">
+            <strong>${i + 1}. ${item.id} - ${item.q}</strong><br/>
+            إجابتك: ${chosen !== undefined ? item.options[chosen] : "لم تتم الإجابة"}
+            ${isCorrect ? '<span style="color:#16a34a;font-weight:700"> (صحيحة)</span>' :
+              `<span style="color:#dc2626;font-weight:700"> (خاطئة)</span> — الصحيحة: <strong>${item.options[item.answer]}</strong>`}
+          </div>
+        `;
+      });
+
+      const pct = activeList.length ? Math.round((correct / activeList.length) * 100) : 0;
+      document.getElementById("finalScore").textContent = `${correct} / ${activeList.length} (${pct}%)`;
+      document.getElementById("finalSummary").textContent =
+        pct >= 85 ? "ممتاز جداً! أداء رائع." : pct >= 60 ? "جيد، راجع الأسئلة الخاطئة لتثبيت المفاهيم." : "تحتاج إلى مراجعة إضافية للمقرر.";
+      review.innerHTML = html;
+      box.style.display = "block";
+      box.scrollIntoView({ behavior: "smooth" });
+    }
+
+    sectionFilter.addEventListener("change", () => {
+      const val = sectionFilter.value;
+      activeList = val === "الكل" ? [...QUESTIONS] : QUESTIONS.filter(q => q.section === val);
+      currentIndex = 0;
+      document.getElementById("resultBox").style.display = "none";
+      renderQuestion();
+    });
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      activeList = [...activeList].sort(() => Math.random() - 0.5);
+      currentIndex = 0;
+      renderQuestion();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      Object.keys(userAnswers).forEach(k => delete userAnswers[k]);
+      currentIndex = 0;
+      document.getElementById("resultBox").style.display = "none";
+      renderQuestion();
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (currentIndex > 0) { currentIndex--; renderQuestion(); }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (currentIndex < activeList.length - 1) { currentIndex++; renderQuestion(); }
+    });
+
+    document.getElementById("finishBtn").addEventListener("click", showFinalResult);
+
+    renderQuestion();
+  </script>
+</body>
+</html>
